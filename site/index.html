@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ритм — один день барбершопа: Telegram-бот, Mini App и CRM</title>
+<meta name="description" content="Демо-проект: Telegram-бот, Mini App и CRM для барбершопа. Один рабочий день от записи в чате до итогов вечером. Экраны на моделях настоящие, кликайте.">
+<meta name="theme-color" content="#0C0C0B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23ECE8DF'/%3E%3Ccircle cx='22' cy='21' r='4' fill='%23E0352A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Golos+Text:wght@400;500&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-arr" viewBox="0 0 16 16"><path d="M3.5 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<header class="top" id="top">
+  <a class="brand" href="#hero" aria-label="Ритм, наверх">Ритм<i></i></a>
+  <span class="now mono" id="now-d" title="время сейчас"><u>сейчас</u> <b id="now">--:--</b></span>
+  <nav class="nav" id="nav" aria-label="Главы дня">
+    <a href="#c1" data-m="598">Клиент</a><a href="#c2" data-m="602">Календарь</a><a href="#c3" data-m="820">Мастер</a><a href="#c4" data-m="1080">Рассылка</a><a href="#c5" data-m="1260">Итоги</a>
+  </nav>
+  <span class="now mono" id="now-m" hidden><b id="scrub-m">09:00</b></span>
+  <a class="btn btn--primary btn--sm" href="#try">Попробовать <span class="btn__ic" aria-hidden="true"><svg><use href="#i-arr"/></svg><svg><use href="#i-arr"/></svg></span></a>
+  <div class="mprog" aria-hidden="true"><i id="mfill"></i></div>
+</header>
+
+<!-- линейка времени: 09:00 → 21:00 -->
+<aside class="ruler" id="ruler" aria-hidden="true">
+  <div class="ruler__in" id="ruler-in"></div>
+  <div class="ruler__cur" id="rcur"><b class="mono" id="rcur-t">09:00</b></div>
+</aside>
+
+<!-- 3D-сцена: слой CSS3D (живые iframe) под прозрачным WebGL -->
+<div class="stage" id="stage" aria-hidden="true">
+  <div class="stage__css" id="css3d"></div>
+  <canvas class="stage__gl" id="gl"></canvas>
+</div>
+<svg class="sync" id="sync" aria-hidden="true">
+  <path id="sp" fill="none" pathLength="1"/>
+  <circle id="sd" r="4.5"/>
+  <circle id="sring" r="5" fill="none"/>
+  <text id="sl" class="mono">booking.created</text>
+</svg>
+
+<main>
+  <!-- 09:00 -->
+  <section class="s-hero" id="hero">
+    <div class="wrap">
+      <div class="hero__txt">
+        <p class="kicker mono">Барбершоп «Кедр и Сталь» · ул. Лесная, 12 · 09:00–21:00</p>
+        <h1>Один день <em>в&nbsp;барбершопе</em></h1>
+        <ol class="agenda mono" aria-label="Расписание дня">
+          <li><a href="#c1"><time>09:58</time><span>клиент пишет боту</span></a></li>
+          <li><a href="#c2"><time>10:02</time><span>запись в календаре</span></a></li>
+          <li><a href="#c3"><time>13:40</time><span>мастер подтверждает</span></a></li>
+          <li><a href="#c4"><time>18:00</time><span>рассылка тем, кого не было</span></a></li>
+          <li><a href="#c5"><time>21:00</time><span>итоги дня</span></a></li>
+        </ol>
+        <p class="hero__note">Демо-проект: Telegram-бот, Mini App и CRM видят одну и ту же запись. Экраны на моделях настоящие.</p>
+        <div class="row open-btns">
+          <a class="btn btn--primary" href="../app/">Открыть Mini App <span class="btn__ic" aria-hidden="true"><svg><use href="#i-arr"/></svg><svg><use href="#i-arr"/></svg></span></a>
+          <a class="btn btn--ghost" href="../crm/">Открыть CRM</a>
+        </div>
+      </div>
+    </div>
+    <div class="fallback" id="fallback" hidden>
+      <img alt="Экран CRM «Ритм» (рисунок)" data-poster="crm"><img alt="Экран Mini App «Ритм» (рисунок)" data-poster="app">
+    </div>
+  </section>
+
+  <!-- 09:58 телефон -->
+  <section class="s-pin" id="c1" data-pin>
+    <div class="pin">
+      <div class="wrap wrap--l">
+        <article class="chap reveal">
+          <div class="stamp-t mono"><time>09:58</time><i></i><span>клиент</span></div>
+          <h2>Клиент пишет <em>боту</em> в&nbsp;Telegram</h2>
+          <p>Выбирает стрижку с бородой, мастера и свободное время на сегодня. Четыре касания в Mini App внутри чата, без звонка администратору.</p>
+          <p class="marg mono">Телефон справа живой: это настоящее Mini App. Можно записаться самому.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10:02 ноутбук -->
+  <section class="s-pin s-pin--2" id="c2" data-pin>
+    <div class="pin">
+      <div class="wrap wrap--r">
+        <article class="chap reveal">
+          <div class="stamp-t mono"><time>10:02</time><i></i><span>администратор</span></div>
+          <h2>Запись падает <em>в календарь</em></h2>
+          <p>Через секунду запись уже в CRM: плашка в календаре, счётчик новых, уведомление. Красная линия на экране показывает путь события от телефона к ноутбуку.</p>
+          <p class="marg mono">booking.created · Mini App → сервер → CRM<br>в демо путь идёт по BroadcastChannel</p>
+          <span class="stamp" id="stamp2" aria-hidden="true">записано</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13:40 подтверждение мастером -->
+  <section class="s-ch" id="c3">
+    <div class="wrap grid2">
+      <article class="chap reveal">
+        <div class="stamp-t mono"><time>13:40</time><i></i><span>мастер</span></div>
+        <h2>Мастер подтверждает <em>одним касанием</em></h2>
+        <p>Бот пишет мастеру сразу, как только клиент записался. Две кнопки под сообщением: подтвердить или отменить. Клиенту уйдёт ответ.</p>
+        <p class="marg mono">Нажмите кнопку в сообщении справа.</p>
+      </article>
+      <div class="tgw reveal">
+        <div class="tg" id="tg">
+          <div class="tg__bar"><span class="tg__ava">К</span><div><b>Кедр и Сталь · бот</b><small>бот</small></div></div>
+          <div class="tg__body">
+            <div class="tg__day">сегодня</div>
+            <div class="bub" id="bub1">
+              <b>Новая запись</b>
+              <span>Дмитрий К. (+7 912 ··· ·· 67)</span>
+              <span>сегодня в 14:30, мастер Артём</span>
+              <span>Стрижка + борода</span>
+              <span>3&nbsp;400&nbsp;₽</span>
+              <em class="tm">13:40</em>
+            </div>
+            <div class="kb" id="kb"><button type="button" data-a="ok">Подтвердить</button><button type="button" data-a="no">Отменить</button></div>
+            <div class="bub bub--res" id="bub2" hidden><span id="bub2-t"></span><em class="tm" id="bub2-m">клиенту · 13:40</em></div>
+          </div>
+        </div>
+        <span class="stamp stamp--s" id="stamp3" aria-hidden="true">подтверждено</span>
+        <button class="btn btn--ghost btn--sm again" id="again" type="button" hidden>Ещё раз</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18:00 рассылка -->
+  <section class="s-ch" id="c4">
+    <div class="wrap grid2 grid2--r">
+      <div class="bcw reveal">
+        <div class="bc" id="bc">
+          <div class="bc__h mono"><span>сегмент «не были 30+ дней»</span><b>42 получателя</b></div>
+          <p class="bc__msg">Давно не виделись. На этой неделе борода со скидкой 10%. Запишитесь в пару касаний.</p>
+          <ul class="bc__l mono" id="bc-l"></ul>
+          <div class="bc__f mono"><span>доставлено 41 из 42</span><span>ответили 9</span></div>
+        </div>
+        <span class="stamp stamp--s" id="stamp4" aria-hidden="true">отправлено</span>
+        <p class="cap mono">пример рассылки, цифры демонстрационные</p>
+      </div>
+      <article class="chap reveal">
+        <div class="stamp-t mono"><time>18:00</time><i></i><span>владелец</span></div>
+        <h2>Рассылка тем, кто <em>не был месяц</em></h2>
+        <p>Владелец выбирает сегмент, видит сообщение как в Telegram и отправляет. Бот пишет каждому лично, ответы приходят в тот же чат.</p>
+        <p class="marg mono">сегменты: давно не были, новые, постоянные, все</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 21:00 итоги -->
+  <section class="s-ch" id="c5">
+    <div class="wrap grid2">
+      <article class="chap reveal">
+        <div class="stamp-t mono"><time>21:00</time><i></i><span>итоги</span></div>
+        <h2>Итоги дня <em>без калькулятора</em></h2>
+        <p>Вечером владельцу не нужно ничего считать: выручка, записи и неявки уже собраны из записей и заказов за день.</p>
+        <p class="marg mono" id="r-note">Цифры на чеке демонстрационные.</p>
+      </article>
+      <div class="rcw reveal">
+        <div class="rcpt-w"><div class="rcpt" id="rcpt">
+          <div class="rcpt__h">КЕДР И СТАЛЬ<small>ул. Лесная, 12</small></div>
+          <div class="rcpt__s mono"><span>ИТОГИ ДНЯ</span><span id="r-date">--</span></div>
+          <dl class="mono">
+            <div><dt>Выручка</dt><dd id="r-rev">0 ₽</dd></div>
+            <div><dt>Записей</dt><dd id="r-cnt">0</dd></div>
+            <div><dt>Неявки</dt><dd id="r-ns">0</dd></div>
+            <div><dt>Топ-услуга</dt><dd id="r-top">—</dd></div>
+          </dl>
+          <div class="rcpt__s mono"><span>ЗАКРЫТО 21:00</span><span>спасибо</span></div>
+          <div class="rcpt__bar" aria-hidden="true"></div>
+          <div class="rcpt__src mono" id="r-src">демо-цифры · исходный набор</div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- возьмите управление -->
+  <section class="s-try" id="try">
+   <div class="try__in">
+    <div class="try__top wrap">
+      <div class="stamp-t mono"><time>21:01</time><i></i><span>ваш ход</span></div>
+      <h2>Возьмите <em>управление</em></h2>
+      <p class="try__line">Запишитесь в телефоне, и запись появится в календаре CRM. Кликайте внутри.</p>
+    </div>
+    <div class="try__flat" id="try-flat">
+      <div class="flat-dev"><img alt="Экран CRM (рисунок)" data-poster="crm"><a class="btn btn--ghost" href="../crm/">Открыть CRM</a></div>
+      <div class="flat-dev flat-dev--ph"><img alt="Экран Mini App (рисунок)" data-poster="app"><a class="btn btn--primary" href="../app/">Открыть Mini App <span class="btn__ic" aria-hidden="true"><svg><use href="#i-arr"/></svg><svg><use href="#i-arr"/></svg></span></a></div>
+    </div>
+    <div class="try__log wrap">
+      <div class="log" id="log">
+        <div class="log__h mono"><span><i class="dot"></i>Журнал событий</span><span id="log-n">ожидание</span></div>
+        <ul id="log-list"><li class="log__empty">Пока тихо. Нажмите «Записаться» в телефоне.</li></ul>
+      </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- спецификация -->
+  <section class="s-spec" id="spec">
+    <div class="wrap">
+      <h2 class="spec__h">Что внутри, <em>коротко</em></h2>
+      <div class="spec" id="spec-t"></div>
+      <div class="spec__cta"><p>Нужна запись и CRM под ваш бизнес?</p><a class="btn btn--primary" href="https://t.me/zapyatulka" target="_blank" rel="noopener">Написать в Telegram <span class="btn__ic" aria-hidden="true"><svg><use href="#i-arr"/></svg><svg><use href="#i-arr"/></svg></span></a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><span>Демо-проект Амира. Барбершоп «Кедр и Сталь» вымышлен.</span><span><a href="https://t.me/zapyatulka" target="_blank" rel="noopener">Telegram @zapyatulka</a> · <a href="https://1noise-code1.github.io/portfolio/" target="_blank" rel="noopener">портфолио</a></span></div>
+</footer>
+
+<noscript><p style="padding:16px;position:relative;z-index:9">Для просмотра демо нужен JavaScript. <a href="../app/">Mini App</a> · <a href="../crm/">CRM</a></p></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>

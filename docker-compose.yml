@@ -1,0 +1,28 @@
+services:
+  server:
+    build: ./server
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////data/ritm.db
+      SHARED_DIR: /shared
+    volumes:
+      - ritm-data:/data
+      - ./shared:/shared:ro
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  bot:
+    build: ./bot
+    env_file: .env
+    environment:
+      SERVER_URL: http://server:8000
+      SHARED_DIR: /shared
+    volumes:
+      - ./shared:/shared:ro
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  ritm-data:

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ритм — CRM · Кедр и Сталь</title>
+<meta name="theme-color" content="#0C0C0B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230C0C0B'/%3E%3Ctext x='7' y='23' font-family='Arial' font-weight='700' font-size='20' fill='%23ECE8DF'%3E%D0%A0%3C/text%3E%3Ccircle cx='23.5' cy='22' r='2.6' fill='%23E0352A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Golos+Text:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Golos+Text:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('ritm:theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+      if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');
+      if (localStorage.getItem('ritm:crm:collapsed') === '1') document.documentElement.classList.add('pre-collapsed');
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="css/crm.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Навигация"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content" tabindex="-1">
+      <div class="boot" aria-busy="true" aria-label="Загрузка">
+        <div class="sk" style="height:28px;width:220px"></div>
+        <div class="row-k"><div class="sk" style="height:84px"></div><div class="sk" style="height:84px"></div><div class="sk" style="height:84px"></div><div class="sk" style="height:84px"></div><div class="sk" style="height:84px"></div><div class="sk" style="height:84px"></div></div>
+        <div class="sk" style="height:280px"></div>
+      </div>
+    </main>
+  </div>
+</div>
+<nav class="bottombar" id="bottombar" aria-label="Основная навигация"></nav>
+<div id="overlay-root"></div>
+<div id="toasts" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
